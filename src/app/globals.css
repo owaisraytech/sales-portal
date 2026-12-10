@@ -1,26 +1,92 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Palette from the offline demo (GDB-Command-Center.html) */
+@theme {
+  --color-page: #f4f6f1;
+  --color-ink: #163b31;
+  --color-muted: #586f67;
+  --color-line: #dfe6de;
+  --color-line-soft: #e8ede7;
+  --color-forest: #103c30;
+  --color-forest-2: #174d3e;
+  --color-primary: #195741;
+  --color-lime: #d9f6ae;
+  --color-lime-2: #c3ed92;
+  --color-amber-bg: #fff1d8;
+  --color-amber-ink: #865213;
+  --color-ok-bg: #e5f4e2;
+  --color-ok-ink: #276343;
+  --color-red-bg: #ffebe4;
+  --color-red-ink: #a73528;
+  --color-soft: #f0f5ee;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-line bg-white p-5 sm:p-6;
+  }
+  .eyebrow {
+    @apply mb-1 text-[11px] font-bold uppercase tracking-[0.15em] text-[#547462];
+  }
+  .btn,
+  .btn-primary,
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border border-[#dbe3da] bg-white px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-lime disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-primary text-white hover:bg-forest-2 hover:text-white;
+  }
+  .btn-danger {
+    @apply border-red-bg text-red-ink hover:bg-red-bg;
+  }
+  .btn-on {
+    @apply bg-lime text-[#15392b];
+  }
+  .input {
+    @apply block w-full rounded-[9px] border border-[#dbe3da] bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-lime;
+  }
+  .label {
+    @apply mb-3 block text-sm font-semibold;
+  }
+  .tag,
+  .tag-ok,
+  .tag-red,
+  .tag-grey {
+    @apply inline-flex items-center rounded-full bg-amber-bg px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-ink;
+  }
+  .tag-ok {
+    @apply bg-ok-bg text-ok-ink;
+  }
+  .tag-red {
+    @apply bg-red-bg text-red-ink;
+  }
+  .tag-grey {
+    @apply bg-line-soft text-muted;
+  }
+  .muted {
+    @apply text-[13px] text-muted;
+  }
+  .action-box {
+    @apply rounded-[10px] bg-soft p-3.5 text-sm;
+  }
+  .table {
+    @apply w-full text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .table td {
+    @apply border-b border-line-soft px-3 py-2.5 align-top;
+  }
+  .money {
+    @apply font-semibold tabular-nums;
+  }
 }
