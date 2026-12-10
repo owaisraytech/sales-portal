@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireCtx, canViewOpsAny } from "@/lib/auth";
-import { loadRoster } from "@/lib/data/bots";
+import { loadRoster, MODULE_LINKS } from "@/lib/data/bots";
 import { opsHealth, periodFrom } from "@/lib/kpis";
 import { fmtRelative, TZ } from "@/lib/format";
 import { NEEDS_ATTENTION, StatusDot, StatusTag, statusSentence } from "@/components/ui";
@@ -38,8 +38,9 @@ export default async function Home() {
         detail: b.overdue_since
           ? `No update since ${fmtRelative(b.overdue_since)}. Check that the bot is running.`
           : (b.task?.next_action ?? b.lastEvent?.summary),
-        href: `/command-center?bot=${b.public_id}`,
-        action: "Open",
+        // A bot asking for review links straight to the page where the review happens (e.g. the Research inbox).
+        href: b.status === "review" && b.tpl.module && MODULE_LINKS[b.tpl.module] ? MODULE_LINKS[b.tpl.module].href : `/command-center?bot=${b.public_id}`,
+        action: b.status === "review" ? "Review" : "Open",
       })),
     ...(seesOps && ops.snowToReview
       ? [{ key: "snow", urgent: false, title: `${plural(ops.snowToReview, "snow report", "snow reports")} to review`, detail: "Missing photos or details from the crews.", href: "/snow", action: "Review" }]

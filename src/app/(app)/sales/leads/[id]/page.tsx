@@ -32,10 +32,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   };
   const lead = data as unknown as L;
 
-  const [{ data: activities }, { data: emails }, { data: approvals }] = await Promise.all([
+  const [{ data: activities }, { data: emails }, { data: approvals }, { data: research }] = await Promise.all([
     supabase.from("activities").select("id, type, summary, occurred_at, actor:profiles(full_name), bot:bots(name)").eq("lead_id", id).order("occurred_at", { ascending: false }),
     supabase.from("emails").select("id, direction, subject, body, delivery_status, simulated, sent_at, replied_at, created_at").eq("lead_id", id).order("created_at", { ascending: false }),
     supabase.from("approvals").select("id, item_type, decision").eq("lead_id", id).eq("decision", "pending"),
+    supabase.from("research_findings").select("fit_score, fit_reasons, signals, size_note, sources, created_at").eq("lead_id", id).maybeSingle(),
   ]);
   const queued = (emails ?? []).some((e) => e.direction === "outbound" && e.delivery_status === "queued");
   const trackIdx = TRACK.indexOf(lead.stage);
@@ -76,6 +77,18 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               <p className="mt-3 text-sm"><span className="muted">Properties managed · </span>{lead.account.properties.map((p) => p.name).join(", ")}</p>
             )}
           </section>
+
+          {research && (
+            <section className="panel">
+              <h2 className="mb-2 font-bold">Research notes</h2>
+              <p className="muted text-sm">Found by the research bot {fmtDateTime(research.created_at)} · fit {research.fit_score}/100{research.size_note ? ` · ${research.size_note}` : ""}</p>
+              {research.fit_reasons.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{research.fit_reasons.map((r: string, i: number) => <li key={i}>{r}</li>)}</ul>}
+              {research.signals.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{research.signals.map((s: string, i: number) => <span key={i} className="tag h-auto whitespace-normal py-1 leading-snug">{s}</span>)}</div>}
+              <p className="muted mt-2 text-xs">
+                Sources: {research.sources.map((u: string, i: number) => <span key={u}>{i > 0 && ", "}<a className="underline" href={u} target="_blank" rel="noopener noreferrer">{u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}</a></span>)}
+              </p>
+            </section>
+          )}
 
           <section className="panel">
             <h2 className="mb-2 font-bold">Emails</h2>
