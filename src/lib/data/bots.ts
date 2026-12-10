@@ -160,4 +160,5 @@ export const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   snow: { href: "/snow", label: "Snow" },
   billing: { href: "/billing", label: "Billing" },
   sales: { href: "/sales", label: "Sales" },
+  research: { href: "/sales/research", label: "Research inbox" },
 };

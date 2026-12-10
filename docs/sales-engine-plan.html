@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow sales engine plan</title>
+<meta name="claude:search" content="A production plan and screen designs for a commercial snow-clearing sales engine inside a landscaping company's operations portal. It shows how an AI research bot finds commercial properties and decision makers, how people approve every contact, and how pipeline and reporting are shown. Green and white product-style page with app mock-ups, a season timeline, a phased rollout and setup steps for the AI bot.">
+<style>
+/* VOICE work document for an owner deciding what to build next: conclusion first, calm, exact
+   IDEA the portal itself: the plan is shown as the screens it will become, in the portal's own green
+   PICTURE the research-to-contract route, with what the bot does and what people do on two lanes
+   COLOUR GDB forest #103c30, lime #d9f6ae, white; ice blue #e6f1f8 only for winter/season marks; red for risk
+   TYPE system sans (same as the portal), heavy titles, tabular figures
+   LAYOUT title and ask, then the route full width; sections below each full width with text beside its graphic; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0d1a16);--card:light-dark(#ffffff,#13241f);--ink:light-dark(#163b31,#e4efe9);--mut:light-dark(#586f67,#9db5ab);--line:light-dark(#dfe6de,#24413a);--forest:#103c30;--forest2:#195741;--lime:#d9f6ae;--lime2:#c3ed92;--ice:light-dark(#e6f1f8,#16303d);--iceink:light-dark(#1d5b80,#9fd0ee);--red:light-dark(#a73528,#ff9c8c);--redbg:light-dark(#ffebe4,#3a1d18);--amber:light-dark(#865213,#f4c27a);--amberbg:light-dark(#fff1d8,#3a2b12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.top{background:var(--forest);color:#fff}
+.top .mut{color:#c4e9cf}
+.ask{font-size:clamp(18px,2vw,21px);max-width:62ch;color:#e8f3ed}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0 26px}
+.fig1{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
+.fig1 b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 span{font-size:14px;color:#c4e9cf}
+.route{background:#0b2e25;border-radius:18px;padding:18px;overflow-x:auto}
+.rgrid{display:grid;grid-template-columns:110px repeat(6,minmax(130px,1fr));gap:8px;min-width:900px}
+.rhead{font-weight:700;color:var(--lime);font-size:15px;padding:6px 4px;display:flex;align-items:center;gap:8px}
+.rhead i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--forest);font-style:normal;font-size:13px}
+.lane{font-size:13px;font-weight:700;color:#c4e9cf;align-self:center}
+.cell{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4}
+.bot{background:rgba(217,246,174,.14);color:#eefbe0;border:1px solid rgba(217,246,174,.3)}
+.ppl{background:#fff;color:#163b31}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:14px;color:#c4e9cf}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lg1::before{background:rgba(217,246,174,.5)}.lg2::before{background:#fff}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:9px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--lime);color:#15392b;outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:64px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:10px 0 6px}
+.season div{font-size:12px;text-align:center;color:var(--mut);padding-top:4px}
+.bar{position:relative;height:34px;margin:6px 0;border-radius:8px;background:var(--line)}
+.bar span{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.now{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--red);border-radius:2px}
+.now::after{content:"Today, Dec 11";position:absolute;top:-22px;left:-30px;font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.t-ok{background:#e5f4e2;color:#276343}.t-am{background:var(--amberbg);color:var(--amber)}.t-red{background:var(--redbg);color:var(--red)}.t-ice{background:var(--ice);color:var(--iceink)}
+/* app mock-ups: always light, like the portal */
+.app{color-scheme:light;background:#f4f6f1;color:#163b31;border:1px solid #cfd9cf;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr);box-shadow:0 12px 30px rgba(16,60,48,.12)}
+.side{background:#103c30;color:#e8f3ed;padding:14px 10px;font-size:13px}
+.side b{display:block;color:#fff;font-size:15px;margin:0 6px 12px}
+.side div{padding:7px 8px;border-radius:8px;margin-bottom:2px}
+.side .on{background:#d9f6ae;color:#15392b;font-weight:700}
+.main{padding:16px 18px}
+.main h4{margin:0;font-size:20px;letter-spacing:-.02em}
+.sub{font-size:12.5px;color:#586f67;margin-bottom:12px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kp div{background:#fff;border:1px solid #dfe6de;border-radius:10px;padding:9px 10px;font-size:12px}
+.kp b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp .hero{background:#174d3e;color:#fff;border:0}
+.prow{background:#fff;border:1px solid #dfe6de;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start}
+.score{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#d9f6ae;color:#15392b}
+.score.m{background:#fff1d8;color:#865213}
+.btns{display:flex;flex-direction:column;gap:5px}
+.b{border:1px solid #dbe3da;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;text-align:center;white-space:nowrap}
+.b.p{background:#195741;color:#fff;border-color:#195741}
+.why{color:#3c5a50;margin-top:3px}
+.src{font-size:12px;color:#1d5b80;margin-top:4px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.box{background:#fff;border:1px solid #dfe6de;border-radius:10px;padding:10px 12px;font-size:12.5px}
+.hbar{display:grid;grid-template-columns:96px minmax(0,1fr) 30px;gap:6px;align-items:center;margin:4px 0;font-size:12px}
+.hbar i{display:block;height:9px;border-radius:4px;background:#56a276}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.shots{display:grid;gap:28px}
+.shot{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:24px;align-items:start}
+ol.steps{padding-left:22px;margin:0}
+ol.steps li{margin-bottom:10px}
+.phase{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.phase b.n{font-size:15px}
+pre{background:#0b2e25;color:#e8f3ed;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.copy{float:right;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:36px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.chk li{margin-bottom:6px}
+footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.two,.shot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.mini{grid-template-columns:minmax(0,1fr)}.phase{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--mut);flex:none;max-width:40%}}
+@media(prefers-reduced-motion:no-preference){.now{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top band">
+<div class="wrap">
+  <p class="mut small" style="margin-bottom:8px">GDB Landscaping · Edmonton Landscape Centre · Plan for review, Dec 11, 2026</p>
+  <h1>Win more commercial snow contracts with a research bot that does the finding and a team that does the closing</h1>
+  <p class="ask">The ask: approve this plan for the Sales engine. A Grok-powered bot researches commercial properties around Edmonton, explains why each is a fit and who decides, drafts the first email, and reports weekly. People approve every contact, walk the sites and sign the contracts.</p>
+  <div class="figs">
+    <div class="fig1"><b>104</b><span>properties under contract today (winter workbook)</span></div>
+    <div class="fig1"><b>200–300</b><span>property target in the build plan</span></div>
+    <div class="fig1"><b>96–196</b><span>more properties needed to reach it</span></div>
+    <div class="fig1"><b>6 weeks</b><span>to production, once accounts are ready (estimate)</span></div>
+  </div>
+  <div class="route" role="img" aria-label="Route from finding a prospect to a signed contract, showing bot tasks and people tasks at each stage">
+    <div class="rgrid">
+      <div></div>
+      <div class="rhead"><i>1</i>Find</div><div class="rhead"><i>2</i>Qualify</div><div class="rhead"><i>3</i>Contact</div><div class="rhead"><i>4</i>Site visit</div><div class="rhead"><i>5</i>Quote</div><div class="rhead"><i>6</i>Won</div>
+      <div class="lane">Grok bot</div>
+      <div class="cell bot">Searches the web and X for commercial lots, new builds, tenders and property managers</div>
+      <div class="cell bot">Scores fit, finds the decision maker's public business contact, cites every source</div>
+      <div class="cell bot">Drafts a personal first email and follow-ups from what it found</div>
+      <div class="cell bot">Suggests times, prepares a site sheet with lot notes and photos to check</div>
+      <div class="cell bot">Pre-fills the quote from site notes and past prices; flags missing items</div>
+      <div class="cell bot">Adds the property to the contract count and the weekly report</div>
+      <div class="lane">Your team</div>
+      <div class="cell ppl">Reviews the research inbox: accept or reject each prospect</div>
+      <div class="cell ppl">Checks it is not an existing customer or a do-not-contact</div>
+      <div class="cell ppl"><b>Approves every email</b> before it is sent</div>
+      <div class="cell ppl">Walks the site, measures, notes hazards</div>
+      <div class="cell ppl">Sets the price and sends the proposal</div>
+      <div class="cell ppl">Signs the contract</div>
+    </div>
+    <div class="legend"><span class="lg1">Done by the bot automatically</span><span class="lg2">Done or approved by a person</span></div>
+  </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#season">Season timing</a><a href="#targets">Who we target</a><a href="#screens">Screen designs</a><a href="#bot">How the bot works</a><a href="#reports">Reporting</a><a href="#phases">Build phases</a><a href="#ready">Production checklist</a><a href="#grok">Set up the Grok bot</a><a href="#decide">Decisions needed</a>
+</nav>
+
+<section class="band" id="season">
+<div class="wrap two">
+  <div>
+    <h2>Timing matters: most snow contracts are decided before the snow falls</h2>
+    <p>Property managers usually lock in snow contracts in late summer and fall, ahead of a November to April season. That pattern is common in the industry but must be confirmed against GDB's own past contracts.</p>
+    <p>So the bot works on two horizons at once:</p>
+    <p><b>Now (mid-season):</b> properties let down by their current contractor, new buildings opening this winter, public tenders, and overflow or one-off clearing.</p>
+    <p><b>For the 2027–28 season:</b> build the list now, warm it up in spring, and send proposals from July, so GDB is first in line when decisions are made.</p>
+  </div>
+  <div class="card">
+    <h3>A year of snow sales</h3>
+    <div class="season"><div>Jan</div><div>Feb</div><div>Mar</div><div>Apr</div><div>May</div><div>Jun</div><div>Jul</div><div>Aug</div><div>Sep</div><div>Oct</div><div>Nov</div><div>Dec</div></div>
+    <div class="bar"><span class="t-ice" style="left:0;width:33.3%">Snow season</span><span class="t-ice" style="left:83.3%;width:16.7%">Snow</span><div class="now" style="left:94.5%"></div></div>
+    <div class="bar"><span class="t-ok" style="left:0;width:50%">Research and warm-up</span><span class="t-ok" style="left:83.3%;width:16.7%">Mid-season wins</span></div>
+    <div class="bar"><span class="t-am" style="left:50%;width:33.3%">Contract decisions (typical; confirm)</span></div>
+    <p class="note">Each row is one activity; the red line marks today.</p>
+  </div>
+</div>
+</section>
+
+<section class="band" id="targets" style="background:var(--card);border-block:1px solid var(--line)">
+<div class="wrap">
+  <h2>Who the bot looks for: commercial properties with lots to clear and one person who decides</h2>
+  <p>Ranked by how much each can bring. The ranking, service area and sizes are starting assumptions for GDB to adjust in Settings.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Property type</th><th>Why they buy</th><th>Who decides</th><th>Where the bot finds them</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td><b>Property management companies</b></td><td>One contract can cover many sites</td><td>Property or portfolio manager</td><td>Company websites (team pages), industry member lists such as BOMA Edmonton</td><td><span class="tag t-ok">Highest</span></td></tr>
+      <tr><td><b>Retail plazas and strip malls</b></td><td>Customer parking must be safe by opening time</td><td>Plaza property manager</td><td>Map listings, leasing sites, the manager's website</td><td><span class="tag t-ok">High</span></td></tr>
+      <tr><td><b>Industrial and warehouse parks</b></td><td>Trucks need yards and docks clear 24/7</td><td>Facility or operations manager</td><td>Business park directories, company sites</td><td><span class="tag t-ok">High</span></td></tr>
+      <tr><td><b>New commercial buildings</b></td><td>First winter, no contractor yet</td><td>Developer, then the new manager</td><td>City of Edmonton open data building permits, news</td><td><span class="tag t-ok">High</span></td></tr>
+      <tr><td><b>Public and institutional tenders</b></td><td>Required to tender each season</td><td>Purchasing officer</td><td>Alberta Purchasing Connection and municipal bid sites</td><td><span class="tag t-am">Medium</span></td></tr>
+      <tr><td><b>Medical and office buildings</b></td><td>Liability for slips; early-morning access</td><td>Building or office manager</td><td>Company sites, map listings</td><td><span class="tag t-am">Medium</span></td></tr>
+      <tr><td><b>Dealerships, hotels, places of worship, private schools</b></td><td>Large lots, weekend and early use</td><td>General manager, facilities, board</td><td>Company sites, map listings</td><td><span class="tag t-am">Medium</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">The bot only collects business information that is published publicly (company sites, public listings, public posts), and records the source of every contact. It does not scrape LinkedIn or personal social profiles.</p>
+</div>
+</section>
+
+<section class="band" id="screens">
+<div class="wrap">
+  <h2>Screen designs: four screens give the owner full visibility from first find to signed contract</h2>
+  <p class="mut small">All companies, names and amounts in these screens are fictional examples, except the 104 properties under contract.</p>
+  <div class="shots">
+
+    <div class="shot">
+      <div><h3>1. Sales overview</h3><p>The first screen of Sales. Progress to the property target, pipeline value for the season, this week's activity, and what the bot did. Every number opens the records behind it.</p></div>
+      <div class="app" aria-label="Mock-up of the Sales overview screen">
+        <div class="side"><b>◢ GDB</b><div>Home</div><div>Bots</div><div>Snow</div><div>Billing</div><div class="on">Sales</div><div>Reports</div><div>Settings</div></div>
+        <div class="main">
+          <h4>Sales</h4><div class="sub">Commercial snow clearing · season 2026–27 · this week</div>
+          <div class="kp"><div class="hero">Properties under contract<b>104 / 250</b>42% of target</div><div>Pipeline (seasonal value)<b>$186,400</b>31 open deals</div><div>Replies this week<b>9</b>from 64 emails · 14%</div><div>Site visits booked<b>4</b>next: Thu 10:00</div></div>
+          <div class="mini">
+            <div class="box"><b>Pipeline by stage</b>
+              <div class="hbar"><span>Researched</span><i style="width:100%"></i><b>58</b></div>
+              <div class="hbar"><span>Contacted</span><i style="width:66%"></i><b>38</b></div>
+              <div class="hbar"><span>Replied</span><i style="width:24%"></i><b>14</b></div>
+              <div class="hbar"><span>Site visit</span><i style="width:12%"></i><b>7</b></div>
+              <div class="hbar"><span>Quote sent</span><i style="width:9%"></i><b>5</b></div>
+              <div class="hbar"><span>Won</span><i style="width:5%"></i><b>3</b></div>
+            </div>
+            <div class="box"><b>Research bot this week</b><br>
+              <span class="mut">Found</span> 23 · <span class="mut">Accepted</span> 15 (65%) · <span class="mut">Rejected</span> 8<br>
+              <span class="mut">Best source:</span> building permits (7 accepted)<br>
+              <span class="mut">Cost:</span> $11.40 · $0.76 per accepted prospect<br><br>
+              <b>Needs you</b><br>8 prospects to review · 6 emails to approve · 2 replies waiting</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div><h3>2. Research inbox</h3><p>Where the bot's findings land. Each prospect shows a fit score, the reasons in plain words, the signals it found, the decision maker and the links it used. One click accepts (creates the lead and contact) or rejects with a reason the bot learns from.</p></div>
+      <div class="app" aria-label="Mock-up of the Research inbox screen">
+        <div class="side"><b>◢ GDB</b><div>Home</div><div>Bots</div><div>Snow</div><div>Billing</div><div class="on">Sales</div><div>Reports</div><div>Settings</div></div>
+        <div class="main">
+          <h4>Research inbox</h4><div class="sub">8 new prospects from tonight's run · sorted by fit</div>
+          <div class="prow"><div class="score">86</div><div><b>Northpoint Commons</b> · retail plaza, 22 units · north Edmonton<div class="why">Large customer lot; managed by a firm with 6 other plazas in the city (multi-site chance). Two public reviews last winter mention an icy lot.</div><div class="why"><b>Decision maker:</b> Property manager, Carrow Property Group · business email on company team page</div><div class="src">Sources: company site › team · map listing › reviews (2)</div></div><div class="btns"><span class="b p">Accept</span><span class="b">Reject</span></div></div>
+          <div class="prow"><div class="score">78</div><div><b>Riverside Industrial Park, phase 2</b> · 3 new warehouses<div class="why">Building permit issued in September; opening this winter with no contractor yet.</div><div class="why"><b>Decision maker:</b> Developer's project manager · contact form only</div><div class="src">Sources: City open data › building permits · developer news page</div></div><div class="btns"><span class="b p">Accept</span><span class="b">Reject</span></div></div>
+          <div class="prow"><div class="score m">64</div><div><b>Public tender: snow clearing, 3 sites</b> · closes Jan 14<div class="why">Matches service area; asks for 24/7 response and sanding.</div><div class="src">Source: public tender listing</div></div><div class="btns"><span class="b p">Accept</span><span class="b">Reject</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div><h3>3. Prospect page</h3><p>Everything about one property: the decision makers and where their contacts came from, the bot's research notes, the email thread, site-visit notes and the quote. The next step is always at the top.</p></div>
+      <div class="app" aria-label="Mock-up of a prospect page">
+        <div class="side"><b>◢ GDB</b><div>Home</div><div>Bots</div><div>Snow</div><div>Billing</div><div class="on">Sales</div><div>Reports</div><div>Settings</div></div>
+        <div class="main">
+          <h4>Northpoint Commons</h4><div class="sub">Retail plaza · Carrow Property Group · owner: Tyler · stage: Replied</div>
+          <div class="box" style="background:#fff1d8;border-color:#f3dcae;margin-bottom:8px"><b>Next step:</b> Book a site visit. Laura asked for a walk-through next week. <span class="b p" style="display:inline-block;margin-left:6px">Book visit</span></div>
+          <div class="mini">
+            <div class="box"><b>People</b><br>Laura Mendes · property manager<br><span class="mut">Business email · company team page · consent: published business contact</span><br><br><b>Research notes</b><br>About 3.1 acres of parking (estimate from map; measure on site). Five other plazas managed by the same firm.</div>
+            <div class="box"><b>Timeline</b><br><span class="mut">Dec 3</span> Found by research bot (score 86)<br><span class="mut">Dec 3</span> Accepted by Tyler<br><span class="mut">Dec 4</span> Email approved by Owner, sent<br><span class="mut">Dec 8</span> Reply: “Can you walk the site next week?”<br><span class="mut">Dec 8</span> Bot drafted reply with 3 time options</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div><h3>4. Approve emails</h3><p>Already in the portal, extended: each draft shows why the bot wrote it and what it used. Edit, approve or reject. Approved emails send from GDB's own mailbox, with an unsubscribe line; replies come back into the thread.</p></div>
+      <div class="app" aria-label="Mock-up of the Approve emails screen">
+        <div class="side"><b>◢ GDB</b><div>Home</div><div>Bots</div><div>Snow</div><div>Billing</div><div class="on">Sales</div><div>Reports</div><div>Settings</div></div>
+        <div class="main">
+          <h4>Approve emails</h4><div class="sub">6 drafts waiting · nothing is sent until approved</div>
+          <div class="box"><b>To Laura Mendes, Carrow Property Group</b> · first email<br><span class="mut">Subject:</span> Snow clearing for Northpoint Commons<br><br>Hi Laura, I noticed Northpoint Commons has a large customer lot and a busy morning opening. GDB clears commercial lots across north Edmonton before 7 am, with sanding included. Could we walk the site next week and send you a quote for this season and next? — Tyler, GDB Landscaping<br><br><span class="mut small">Why: retail plaza, fit 86, reviews mention icy lot · Unsubscribe line added automatically</span><br><br><span class="b p" style="display:inline-block">Approve and send</span> <span class="b" style="display:inline-block">Edit</span> <span class="b" style="display:inline-block">Reject</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<section class="band" id="bot" style="background:var(--card);border-block:1px solid var(--line)">
+<div class="wrap two">
+  <div>
+    <h2>How the research bot works: Grok does the research, the portal keeps control</h2>
+    <p>The bot is a scheduled job inside the portal that sends a research brief to Grok through xAI's API. Grok uses its built-in web search and X search, and returns structured findings with the links it used. The portal checks and stores them; nothing reaches a prospect without a person.</p>
+    <h3>Guardrails built in</h3>
+    <ul class="chk">
+      <li>Every finding must cite at least one source link, or it is dropped.</li>
+      <li>Existing customers, open leads and do-not-contact companies are removed before anyone sees them.</li>
+      <li>The bot can draft emails but never send them; sending needs a recorded approval.</li>
+      <li>Only published business contacts are kept, with the page they came from.</li>
+      <li>A monthly spending cap on the xAI account, and the cost of every run is logged.</li>
+      <li>The bot appears on the Bots page like any other: last run, found, accepted, errors.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>One research run (nightly, plus on demand)</h3>
+    <ol class="steps">
+      <li><b>Brief:</b> service area, property types, minimum size, exclusions and the season goal, from Settings.</li>
+      <li><b>Search:</b> Grok searches the web and X; the portal also checks City building permits and tender lists.</li>
+      <li><b>Structure:</b> Grok returns each prospect as fields: name, address, type, size estimate, signals, decision maker, contacts, sources, fit reasons.</li>
+      <li><b>Check:</b> the portal removes duplicates, customers and do-not-contacts, verifies the links and scores fit.</li>
+      <li><b>Inbox:</b> new prospects appear in the Research inbox; the owner gets one Teams message with the count.</li>
+      <li><b>Learn:</b> reject reasons (too small, out of area, wrong type) are added to the next brief.</li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<section class="band" id="reports">
+<div class="wrap">
+  <h2>Reporting: one weekly report answers “are we getting closer to the property target?”</h2>
+  <div class="grid3">
+    <div class="card"><h3>Every Monday at 8:00 (Teams and email)</h3><p>Properties won this week and season to date against the target. Pipeline value and how it changed. Replies, site visits and quotes. What the research bot found and how much was accepted. Deals that went quiet.</p></div>
+    <div class="card"><h3>Reports page, live</h3><p>Funnel by stage and by property type, conversion between stages, days spent in each stage, results per salesperson and per bot, and best lead sources. Filter by week, month or season.</p></div>
+    <div class="card"><h3>Every number traceable</h3><p>Each figure shows its formula and opens the records behind it. Revenue figures stay visible only to the owner and people given revenue access, as today.</p></div>
+  </div>
+  <div class="scroll" style="margin-top:18px">
+  <table class="stack">
+    <thead><tr><th>Measure</th><th>How it is counted</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td><b>Properties under contract</b></td><td>Active winter contract sites, plus deals won and not yet in the workbook</td><td>The goal: 200–300</td></tr>
+      <tr><td><b>Pipeline value</b></td><td>Sum of estimated seasonal value of open deals; weighted by stage for the forecast</td><td>Is there enough in the pipe?</td></tr>
+      <tr><td><b>Research acceptance</b></td><td>Accepted ÷ found, per run and per source</td><td>Is the bot finding the right places?</td></tr>
+      <tr><td><b>Reply rate</b></td><td>Replies ÷ delivered emails</td><td>Is the message working?</td></tr>
+      <tr><td><b>Visit-to-win</b></td><td>Won ÷ site visits</td><td>Is pricing and follow-up working?</td></tr>
+      <tr><td><b>Cost per won property</b></td><td>Bot cost plus email tools ÷ properties won</td><td>Is it worth it?</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<section class="band" id="phases" style="background:var(--card);border-block:1px solid var(--line)">
+<div class="wrap">
+  <h2>Build phases: six weeks to production once accounts are ready</h2>
+  <p>Each phase ends with something you can use and test. Durations are estimates for one developer and start when the accounts in phase 0 exist.</p>
+  <div class="phase"><b class="n">Phase 0<br><span class="mut small">days 1–3</span></b><div><b>Foundations.</b> Code in GitHub with automatic checks; staging site on Vercel and Supabase; xAI key and test mailbox connected. <span class="mut">Done when: the staging link works and the client can sign in.</span></div></div>
+  <div class="phase"><b class="n">Phase 1<br><span class="mut small">week 1–2</span></b><div><b>Research bot and inbox.</b> Research brief in Settings, nightly Grok research run, findings with sources, fit score, duplicate and customer checks, Research inbox with accept and reject. <span class="mut">Done when: one run produces at least 20 prospects and the team accepts or rejects them in the portal.</span></div></div>
+  <div class="phase"><b class="n">Phase 2<br><span class="mut small">week 2–3</span></b><div><b>Contacts and real email.</b> Decision makers with sources and consent basis; Grok drafts from the research; approvals; sending from GDB's Microsoft 365 mailbox; unsubscribe and suppression list; replies pulled into the thread; follow-up reminders. <span class="mut">Done when: an approved email reaches a test inbox and its reply appears on the prospect page.</span></div></div>
+  <div class="phase"><b class="n">Phase 3<br><span class="mut small">week 3–4</span></b><div><b>Snow pipeline.</b> Stages built for snow (site visit, quote, contract), site-visit sheet, quote with seasonal value and service options, won deals counted toward the property target. <span class="mut">Done when: a fictional prospect goes from research to won and the target count moves.</span></div></div>
+  <div class="phase"><b class="n">Phase 4<br><span class="mut small">week 4–5</span></b><div><b>Visibility and reporting.</b> Sales overview, Reports page with funnel, sources and per-person results, weekly Teams and email report, bot cost and quality. <span class="mut">Done when: the Monday report arrives and every figure opens its records.</span></div></div>
+  <div class="phase"><b class="n">Phase 5<br><span class="mut small">week 5–6</span></b><div><b>Hardening and launch.</b> End-to-end tests, error monitoring and uptime alerts, daily backups, security review, two-step sign-in for owners, short training, then production go-live and email warm-up. <span class="mut">Done when: the production checklist below is all ticked.</span></div></div>
+</div>
+</section>
+
+<section class="band" id="ready">
+<div class="wrap">
+  <h2>Production checklist: what “ready” means before real prospects are emailed</h2>
+  <div class="grid3">
+    <div class="card"><h3>Email and the law</h3><ul class="chk"><li>Canada's anti-spam law (CASL): send only to business contacts published publicly and relevant to their role, or with consent; record the basis for each contact</li><li>Every email names GDB, its address and an unsubscribe that works for 60 days; opt-outs honoured within 10 business days</li><li>Alberta privacy law (PIPA): keep only business data needed for sales; delete on request</li><li>Have GDB's lawyer confirm the consent wording</li></ul></div>
+    <div class="card"><h3>Deliverability</h3><ul class="chk"><li>Send through GDB's Microsoft 365 mailbox</li><li>SPF, DKIM and DMARC set on the domain</li><li>Start at 20 emails a day, raise slowly</li><li>Bounces and complaints stop a contact automatically</li></ul></div>
+    <div class="card"><h3>Security and reliability</h3><ul class="chk"><li>Separate staging and production (already designed)</li><li>Two-step sign-in for owners</li><li>Row-level access and audit log (already built)</li><li>Error monitoring, uptime alerts, daily backups</li><li>Spending caps on xAI; keys only in server settings</li></ul></div>
+    <div class="card"><h3>Quality</h3><ul class="chk"><li>Automatic tests on every change (unit, API, access rules, end-to-end)</li><li>A fixed test set of 20 known properties to check the bot's accuracy after any prompt change</li><li>Duplicate checks on company name, website and address</li></ul></div>
+    <div class="card"><h3>People</h3><ul class="chk"><li>Named approvers for emails</li><li>30-minute training for the sales team</li><li>One-page guide: review, approve, book, quote</li></ul></div>
+    <div class="card"><h3>Data from GDB</h3><ul class="chk"><li>Current customer list (so they are never prospected)</li><li>Service area and depots</li><li>Typical prices or past quotes for the quote helper</li></ul></div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="grok" style="background:var(--card);border-block:1px solid var(--line)">
+<div class="wrap two">
+  <div>
+    <h2>Set up the real Grok bot: 30 minutes on your side, the rest is built into the portal</h2>
+    <p>The “bot” is the portal calling Grok through xAI's API with a research brief. You create the account and key; the portal does the rest, so there is nothing to install on a computer.</p>
+    <h3>What you do</h3>
+    <ol class="steps">
+      <li>Go to <b>console.x.ai</b> and create an xAI account for GDB (use a company email).</li>
+      <li>Add billing credit and set a <b>monthly spending limit</b> (start small; the overview tracks real cost per run).</li>
+      <li>Create an <b>API key</b> named <code>gdb-portal-staging</code>. Copy it once; do not share it in chat or email.</li>
+      <li>Paste it into the staging site's server settings as <code>XAI_API_KEY</code> (I will show you where in Vercel), or into <code>.env.local</code> on your PC for local tests.</li>
+      <li>Check the model list in the console and tell me the newest Grok model your key can use; the portal reads it from <code>XAI_MODEL</code>, so it can change without code changes.</li>
+      <li>Fill in the research brief (decisions below) and send me the current customer list.</li>
+      <li>After the first run, review 20 prospects in the Research inbox; your accept and reject reasons tune the next run.</li>
+    </ol>
+    <h3>What I build</h3>
+    <p>The research job and schedule, the brief in Settings, the call to xAI with web search and X search, the findings checks, the Research inbox, cost logging, and the bot's entry on the Bots page.</p>
+    <p class="note">Other ways exist (Grok app tasks, or an automation tool such as n8n posting to the portal), but they cannot be checked or scheduled as reliably. The API route is recommended.</p>
+  </div>
+  <div>
+    <div class="card">
+      <h3>The research call, in short</h3>
+      <p class="small mut">A sketch of what the portal sends to xAI's Responses API. The exact request follows docs.x.ai at build time.</p>
+      <button class="copy" id="copyBtn" type="button">Copy</button>
+<pre id="code"><code>// server only: the key never reaches the browser
+const xai = new OpenAI({
+  apiKey: process.env.XAI_API_KEY,
+  baseURL: "https://api.x.ai/v1",
+});
+
+const run = await xai.responses.create({
+  model: process.env.XAI_MODEL,
+  tools: [{ type: "web_search" }, { type: "x_search" }],
+  input: researchBrief({
+    service: "commercial snow clearing and sanding",
+    area: "Edmonton, St. Albert, Sherwood Park",
+    types: ["retail plaza", "industrial park",
+            "property management company", "new build"],
+    exclude: currentCustomers,
+    perRun: 25,
+  }),
+});
+
+// Grok answers with prospects as JSON + source links.
+// The portal checks them, then saves to the Research inbox.</code></pre>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>What the bot never does</h3>
+      <p>Send an email, change a stage on its own, contact a customer or do-not-contact, or store a contact without its source.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="decide">
+<div class="wrap">
+  <h2>Decisions needed from GDB before phase 1 starts</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Decision</th><th>Suggested starting point</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><b>Service area</b></td><td>Edmonton plus St. Albert and Sherwood Park; extend later</td><td>Owner</td></tr>
+      <tr><td><b>Property types and order</b></td><td>As in “Who we target” above</td><td>Owner</td></tr>
+      <tr><td><b>Smallest property worth quoting</b></td><td>To be set by GDB (for example a minimum lot size or contract value)</td><td>Owner</td></tr>
+      <tr><td><b>Who approves emails and who sends</b></td><td>Owner approves; Tyler sends from his mailbox</td><td>Owner</td></tr>
+      <tr><td><b>Sending mailbox and domain</b></td><td>A GDB Microsoft 365 mailbox with SPF, DKIM, DMARC</td><td>GDB IT</td></tr>
+      <tr><td><b>Monthly xAI budget</b></td><td>Small cap for the first month, reviewed against cost per accepted prospect</td><td>Owner</td></tr>
+      <tr><td><b>Weekly report recipients</b></td><td>Owner and sales team, Mondays 8:00</td><td>Owner</td></tr>
+      <tr><td><b>Property target</b></td><td>250 (plan says 200–300)</td><td>Owner</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<footer>Plan for discussion. Fictional examples in the screen designs are marked; 104 properties under contract comes from the winter workbook snapshot. Industry timing, rankings and thresholds are assumptions until GDB confirms them. Legal points are a summary, not legal advice.</footer>
+
+<script>
+{
+  const btn = document.getElementById("copyBtn");
+  const code = document.getElementById("code");
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code.textContent); btn.textContent = "Copied"; }
+    catch (e) { btn.textContent = "Select and copy"; }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,11 +1,14 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deliverAlerts, postTeamsText, alertsEnabled } from "@/lib/alerts/teams";
 import { buildDigest, digestLines } from "@/lib/data/digest";
 import { TZ } from "@/lib/format";
+import { executeRun, maybeStartNightlyResearch } from "@/lib/research/run";
 
 export const dynamic = "force-dynamic";
+// The nightly research run continues after the response (see after()).
+export const maxDuration = 300;
 
 function authorized(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -20,6 +23,7 @@ function authorized(req: NextRequest) {
  * GET /api/cron/checks — run every 5 minutes (Vercel Cron or Supabase pg_cron + pg_net).
  * 1. Missed-step timers and stale bots (run_checks)   2. Follow-up due / dormant leads (run_sales_checks)
  * 3. Teams delivery for new alerts                     4. Digest at the configured Edmonton times (REQ-ALERT-3)
+ * 5. Nightly prospect research (once a night, at the research brief run time)
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -33,7 +37,14 @@ export async function GET(req: NextRequest) {
   await deliverAlerts(newAlerts);
 
   const digest = await maybeSendDigest(admin, req.nextUrl.searchParams.get("digest") === "now");
-  return NextResponse.json({ ok: true, ...ops.data, ...sales.data, digest });
+  let research: string | null = null;
+  try {
+    research = await maybeStartNightlyResearch();
+    if (research) after(() => executeRun(research!));
+  } catch (e) {
+    console.error("nightly research could not start", (e as Error).message);
+  }
+  return NextResponse.json({ ok: true, ...ops.data, ...sales.data, digest, research_run: research });
 }
 
 export const POST = GET;

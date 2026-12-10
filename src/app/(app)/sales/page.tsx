@@ -29,10 +29,12 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const open = leads.filter((l) => !["won", "lost"].includes(l.stage));
   const stalled = open.filter((l) => daysSince(l.last_activity_at) >= STALL_DAYS || l.flags.includes("dormant"));
   const showValue = canSeeRevenue(ctx);
+  const { count: researchNew } = await supabase.from("research_findings").select("id", { count: "exact", head: true }).eq("status", "new");
 
   return (
     <div>
       <PageHead title="Sales" subtitle="Leads by stage. Emails stay drafts until someone approves them (test inbox only for now).">
+        <Link className="btn" href="/sales/research">Research inbox{researchNew ? ` (${researchNew} new)` : ""}</Link>
         <Link className="btn-primary" href="/sales/approvals">Approve emails ({pendingCount})</Link>
       </PageHead>
 

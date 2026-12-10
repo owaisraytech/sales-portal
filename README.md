@@ -86,6 +86,16 @@ Content-Type: application/json
 - `estimate_v1` step keys: `pdf_takeoff`, `measurement_check`, `quickbooks_pricing`, `prepare_estimate`, `sharepoint_upload`.
 - Responses: 200 `{accepted, task_progress, task_status}`; 200 `{duplicate:true}` for a repeated `event_id`; 401 for a bad or revoked key; 403 for a paused bot, wrong business or a non-test event before Live; 422 `{field, message}`; 429 when over 60 requests/min.
 
+### Prospect research bot (Sales → Research inbox)
+
+- Needs `XAI_API_KEY` (server only) and optionally `XAI_MODEL` (default `grok-4.7`). Grok uses xAI web and X search and answers in a fixed JSON format.
+- Runs every night at the brief's time (Edmonton) through `/api/cron/checks`, or right away with **Run research now** (owners and managers). Each run takes 2–4 minutes. The first real run cost **US$1.46** for 10 prospects.
+- The server drops prospects with no source URL, existing customers and anything already known (accounts, contacts, earlier findings). Contacts without a source page or on the do-not-contact list are removed. Grok is told never to guess email addresses.
+- Owners and managers **accept** a prospect (this creates the account, contacts with consent basis `implied` when a published business email exists, and a lead with source "Research bot") or **reject** it with a reason. Recent reject reasons are fed back into the next run.
+- Owners edit the brief (service, area, prospect types, size floor, prospects per run, nightly time, extra instructions) on the same page.
+- The research bot is a normal bot (`bot_research_01`): it shows "Needs review" on Home and the Bots page until every prospect from the run is decided, and "Blocked" if a run fails.
+- (assumption) A published business email counts as CASL implied consent only when the message is relevant to the person's role. The client should confirm this before any real outreach.
+
 ## 6. Deploying (staging, then production)
 
 Staging and production are **separate** Supabase projects and separate Vercel environments.
